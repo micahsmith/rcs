@@ -1,7 +1,7 @@
 MAKEFILE_DIR:=$(strip $(shell dirname $(realpath $(lastword $(MAKEFILE_LIST)))))
 
 .PHONY: all .bashrc .bash_aliases .nvimrc .tmux.conf \
-	alacritty-config bat fzf nvim rg rustup settings.json \
+	alacritty-config bat fzf nvim nvim-config rg rustup settings.json \
 	shellcheck stack starship starship.toml tmux tokei zellij
 
 all: .bashrc .zshrc alacritty-config bat exa fzf \
@@ -71,6 +71,21 @@ ifeq ($(strip $(shell test -x $(which nvim) && which nvim)),)
 	@ln -fs "${HOME}/.nvimrc" "${HOME}/.config/nvim/init.vim"
 	@curl -fLo "${HOME}/.local/share/nvim/site/autoload/plug.vim" --create-dirs \
        https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
+endif
+
+nvim-config:
+ifneq ($(strip $(SYMLINK)),)
+	@mkdir -p "${HOME}/.config"
+	@if [ -d "${HOME}/.config/nvim" ] && [ ! -L "${HOME}/.config/nvim" ]; then \
+		backup="${HOME}/.config/nvim.bak.$$(date +%Y%m%d%H%M%S)"; \
+		mv "${HOME}/.config/nvim" "$$backup"; \
+		echo "Moved existing ${HOME}/.config/nvim to $$backup"; \
+	fi
+	@ln -sfn "${MAKEFILE_DIR}/nvimlua" "${HOME}/.config/nvim"
+else
+	@(test -L "${HOME}/.config/nvim" && rm "${HOME}/.config/nvim") || true
+	@mkdir -p "${HOME}/.config/nvim"
+	@cp -R "${MAKEFILE_DIR}/nvimlua/." "${HOME}/.config/nvim/"
 endif
 
 rg: rustup

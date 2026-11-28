@@ -3,6 +3,9 @@ local M = { 'neovim/nvim-lspconfig' }
 M.event = 'VeryLazy'
 M.lazy = false
 
+-- Stay on 1.x: 2.x moves to vim.lsp.config and needs Neovim 0.11.
+M.version = '^1'
+
 M.config = function()
   local lspconfig = require('lspconfig')
 
@@ -26,12 +29,17 @@ M.config = function()
   }
 
   lspconfig.pyright.setup {}
-  lspconfig.tsserver.setup {}
+  lspconfig.ts_ls.setup {}
   lspconfig.rust_analyzer.setup {
     settings = {
       ['rust-analyzer'] = {},
     },
   }
+
+  if vim.fn.executable('go') == 1 then
+    lspconfig.gopls.setup {}
+    lspconfig.jsonnet_ls.setup {}
+  end
 
   vim.api.nvim_create_autocmd('LspAttach', {
     group = vim.api.nvim_create_augroup('UserLspConfig', {}),
